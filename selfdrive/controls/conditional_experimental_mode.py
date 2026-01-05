@@ -6,13 +6,6 @@ from openpilot.common.realtime import DT_MDL
 from openpilot.common.filter_simple import FirstOrderFilter
 from openpilot.common.conversions import Conversions as CV
 
-"""
-  Conditional Experimental Mode
-  Speed 70kmh above: Completely radar policy
-  Speed 30kmh - 70kmh: Mix mode
-  Speed 0kmh - 30kmh: Experimental Mode
-"""
-
 LOW_THRESHOLD = 0.55 #0.63
 THRESHOLD = 0.63
 CRUISING_SPEED = 18 * CV.KPH_TO_MS
