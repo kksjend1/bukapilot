@@ -38,6 +38,7 @@ def create_accel_command(packer, accel, enabled, accel_mult, brake_hold):
     "SET_ME_25_2": 25,
     "ACC_ON_1": enabled,
     "ACC_ON_2": enabled,
+    "ENGAGE_BIT": enabled,
     # some unknown state, 12 when accel, below 11 when braking, 11 when cruising
     "ACCEL_FACTOR": accel_factor if enabled else 0,
     # some unknown state, 0 when not engaged, 3/4 when accel, 8/9 when accel uphill, 1 when braking (all speculation)
