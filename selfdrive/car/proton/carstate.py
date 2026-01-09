@@ -146,7 +146,8 @@ class CarState(CarStateBase):
     ret.stockAeb = False
     ret.stockFcw = bool(cp_cam.vl["FCW"]["STOCK_FCW_TRIGGERED"])
 
-    ret.cruiseState.available = bool(cp_cam.vl["PCM_BUTTONS"]['CRUISE_AVAILABLE'])
+    # ret.cruiseState.available = bool(cp_cam.vl["PCM_BUTTONS"]['CRUISE_AVAILABLE'])
+    ret.cruiseState.available = True
     distance_val = int(cp_cam.vl["PCM_BUTTONS"]['SET_DISTANCE'])
     self.set_long_personality(distance_val - 1)
 
