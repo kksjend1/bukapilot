@@ -28,6 +28,8 @@ class CarState(CarStateBase):
     self.pt5 = 0
     self.lkas_rdy_btn = False
     self.lkas_faulted = False
+    self.set_me_ff = 0  # Initialize SET_ME_FF passthrough
+    self.stock_acc_enabled = False  # Stock ACC enabled state for passthrough
 
     self.op_long = True
 
@@ -52,6 +54,7 @@ class CarState(CarStateBase):
     self.pt4 = cp_cam.vl["LKAS_HUD_ADAS"]['PT4']
     self.pt5 = cp_cam.vl["LKAS_HUD_ADAS"]['PT5']
     self.lkas_healthy = cp_cam.vl["STEERING_MODULE_ADAS"]['EPS_OK']
+    self.set_me_ff = cp_cam.vl["STEERING_MODULE_ADAS"]['SET_ME_FF']  # Passthrough for SET_ME_FF
 
     # EV irrelevant messages
     ret.brakeHoldActive = False
@@ -139,6 +142,10 @@ class CarState(CarStateBase):
     ret.cruiseState.nonAdaptive = False
 
     stock_acc_on =  bool(parser_alt.vl["ACC_CMD"]["ACC_CONTROLLABLE_AND_ON"])
+    stock_acc_on1 = bool(parser_alt.vl["ACC_CMD"]["ACC_ON_1"])
+    stock_acc_on2 = bool(parser_alt.vl["ACC_CMD"]["ACC_ON_2"])
+    # Store stock ACC state for passthrough when openpilot controls ACC
+    self.stock_acc_enabled = stock_acc_on and stock_acc_on1 and stock_acc_on2
     if not ret.cruiseState.available or ret.brakePressed or not stock_acc_on:
       self.is_cruise_latch = False
 

@@ -1,4 +1,4 @@
-def create_can_steer_command(packer, steer_angle, steer_req, is_standstill, ecu_fault, recovery_btn):
+def create_can_steer_command(packer, steer_angle, steer_req, is_standstill, ecu_fault, recovery_btn, set_me_ff=0xFF):
 
   set_me_xe = 0xE if is_standstill else 0xB
   eps_ok = not steer_req
@@ -14,7 +14,7 @@ def create_can_steer_command(packer, steer_angle, steer_req, is_standstill, ecu_
     "SET_ME_X01": 0x1 if steer_req else 0,
     # 0xB fault lesser, maybe higher value fault lesser, 0xB also seem to have the highest angle limit at high speed.
     "SET_ME_XE": set_me_xe if steer_req else 0,
-    "SET_ME_FF": 0xFF,
+    "SET_ME_FF": set_me_ff,  # Passthrough from stock system
     "SET_ME_F": 0xF,
     "SET_ME_1_1": 1,
     "SET_ME_1_2": 1,
@@ -23,10 +23,14 @@ def create_can_steer_command(packer, steer_angle, steer_req, is_standstill, ecu_
 
   return packer.make_can_msg("STEERING_MODULE_ADAS", 0, values)
 
-def create_accel_command(packer, accel, enabled, accel_mult, brake_hold):
+def create_accel_command(packer, accel, enabled, accel_mult, brake_hold, stock_acc_enabled=False):
   accel = max(min(accel * accel_mult, 30), -50)
   accel_factor = 12 if accel >= 2 else 5 if accel < 0 else 11
   enabled &= not brake_hold
+  
+  # When openpilot controls ACC, match stock ACC enable state to avoid mismatch
+  # Use stock_acc_enabled if provided, otherwise use enabled
+  acc_on = stock_acc_enabled if stock_acc_enabled else enabled
 
   if brake_hold:
     accel = 0
@@ -36,9 +40,9 @@ def create_accel_command(packer, accel, enabled, accel_mult, brake_hold):
     # always 25
     "SET_ME_25_1": 25,
     "SET_ME_25_2": 25,
-    "ACC_ON_1": enabled,
-    "ACC_ON_2": enabled,
-    "ENGAGE_BIT": enabled,
+    "ACC_ON_1": acc_on,
+    "ACC_ON_2": acc_on,
+    "ENGAGE_BIT": enabled,  # Keep ENGAGE_BIT based on openpilot's enabled state
     # some unknown state, 12 when accel, below 11 when braking, 11 when cruising
     "ACCEL_FACTOR": accel_factor if enabled else 0,
     # some unknown state, 0 when not engaged, 3/4 when accel, 8/9 when accel uphill, 1 when braking (all speculation)
@@ -48,7 +52,7 @@ def create_accel_command(packer, accel, enabled, accel_mult, brake_hold):
     "SET_ME_XF": 0xF,
     "CMD_REQ_ACTIVE_LOW": 0 if enabled else 1,
     "ACC_REQ_NOT_STANDSTILL": enabled,
-    "ACC_CONTROLLABLE_AND_ON": enabled,
+    "ACC_CONTROLLABLE_AND_ON": acc_on,  # Match stock ACC state
     "ACC_OVERRIDE_OR_STANDSTILL": brake_hold,
     "STANDSTILL_STATE": brake_hold,
     "STANDSTILL_RESUME": 0, # TODO integrate buttons

@@ -76,7 +76,7 @@ class CarController(CarControllerBase):
         apply_angle = clip(apply_angle, CS.out.steeringAngleDeg - 10, CS.out.steeringAngleDeg + 10)
         self.last_apply_angle = apply_angle
 
-      can_sends.append(create_can_steer_command(self.packer, apply_angle, lat_active, CS.out.standstill, CS.lkas_healthy, CS.lkas_rdy_btn))
+      can_sends.append(create_can_steer_command(self.packer, apply_angle, lat_active, CS.out.standstill, CS.lkas_healthy, CS.lkas_rdy_btn, CS.set_me_ff))
       can_sends.append(create_lkas_hud(self.packer, lat_active, CS.lss_state, CS.lss_alert, CS.tsr, \
         CS.abh, CS.passthrough, CS.HMA, CS.pt2, CS.pt3, CS.pt4, CS.pt5, CS.lka_on))
 
@@ -86,7 +86,7 @@ class CarController(CarControllerBase):
         # is this needed?
         if (CC.enabled and CS.out.standstill and actuators.accel > 0):
           can_sends.append(send_buttons(self.packer, 1, 0))
-        can_sends.append(create_accel_command(self.packer, actuators.accel, long_active, self.accel_mult, brake_hold))
+        can_sends.append(create_accel_command(self.packer, actuators.accel, long_active, self.accel_mult, brake_hold, CS.stock_acc_enabled))
       else:
         if CS.out.standstill and CC.enabled and (self.frame % 100 == 0):
           can_sends.append(send_buttons(self.packer, 1, 0))
