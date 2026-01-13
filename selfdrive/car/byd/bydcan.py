@@ -68,16 +68,16 @@ def create_lkas_hud(packer, lat_active, lss_state, lss_alert, tsr, ahb, passthro
     "LSS_STATE": lss_state,
     "SET_ME_1_2": 1,
     "SETTINGS": lss_alert,
-    "TSR_STATUS": ahb,
-    "SET_ME_XFF": passthrough,
+    "TSR_STATUS": passthrough,
+    "SET_ME_XFF": ahb,
     # TODO integrate warning signs when steer limited
     "HAND_ON_WHEEL_WARNING": 0,
     "TSR": tsr,
-#    "HMA": hma,
-#    "PT2": pt2,
-#    "PT3": pt3,
-#    "PT4": pt4,
-#    "PT5": pt5,
+    "HMA": hma,
+    "PT2": pt2,
+    "PT3": pt3,
+    "PT4": pt4,
+    "PT5": pt5,
   }
 
   return packer.make_can_msg("LKAS_HUD_ADAS", 0, values)
