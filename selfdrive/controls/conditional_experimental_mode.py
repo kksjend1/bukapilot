@@ -11,7 +11,7 @@ THRESHOLD = 0.63
 MODEL_STOP_THRESHOLD = 0.5  # Lower threshold for faster model stopping detection
 CRUISING_SPEED = 18 * CV.KPH_TO_MS
 LOW_SPEED_LIMIT = 30 * CV.KPH_TO_MS
-TURN_OFF_CEM_SPEED = 70 * CV.KPH_TO_MS
+TURN_OFF_CEM_SPEED = 110 * CV.KPH_TO_MS
 
 class ConditionalExperimentalMode:
   def __init__(self):
@@ -81,7 +81,7 @@ class ConditionalExperimentalMode:
     if self.frame % 4 == 0:
       # --- Road curvature detection ---
       curvature = self.calculate_curvature(model_data, v_ego)
-      road_curve = (0.9 / abs(curvature))**0.5 < v_ego > CRUISING_SPEED
+      road_curve = (1.2 / abs(curvature))**0.5 < v_ego > CRUISING_SPEED
       road_curve &= v_ego < TURN_OFF_CEM_SPEED
       self.curvature_filter.update(road_curve)
       curve_detected = self.curvature_filter.x >= THRESHOLD
