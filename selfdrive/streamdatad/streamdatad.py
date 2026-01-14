@@ -17,6 +17,7 @@ from openpilot.system.hardware import HARDWARE
 from openpilot.selfdrive.car.fingerprints import all_known_cars
 from openpilot.common.features import Features
 from openpilot.selfdrive.streamdatad.ble_helper import BLEBridge, ChunkReceiver
+from openpilot.selfdrive.streamdatad.hotspot_helper import HotspotHelper
 
 # BLE Constants
 MESSAGE_HZ = 16 # Expected message rate, must match app visualisation value
@@ -161,6 +162,7 @@ class Streamer:
   """Handles visualisation and settings BLE streams."""
   def __init__(self, sm=None):
     self.ble = BLEBridge(local_name=BLE_NAME)
+    self.hotspot = HotspotHelper()
     self.sm = sm if sm else messaging.SubMaster([
       'modelV2', 'controlsState', 'radarState', 'liveCalibration',
       'driverMonitoringState', 'carState', 'longitudinalPlan',
@@ -388,9 +390,9 @@ class Streamer:
         case 'scanWifi':
           self.scan_wifi()
         case 'enableHotspot':
-          enable_hotspot()
+          self.hotspot.enable_hotspot()
         case 'disableHotspot':
-          disable_hotspot()
+          self.hotspot.disable_hotspot()
     except Exception as e:
       cloudlog.error(f"Apply BLE settings error: {e}")
 
