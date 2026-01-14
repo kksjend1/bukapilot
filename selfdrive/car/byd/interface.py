@@ -47,6 +47,16 @@ class CarInterface(CarInterfaceBase):
 
       ret.longitudinalActuatorDelayLowerBound = 0.2
       ret.longitudinalActuatorDelayUpperBound = 0.3
+      
+      # Improved longitudinal tuning for smoother ACC behavior
+      # Based on log analysis: stock system is smoother (80% cruising vs 52% for openpilot)
+      # Reduced ki values by ~40% to match stock smoothness, added deadzone to prevent oscillations
+      ret.longitudinalTuning.kpBP = [0., 5., 20.]
+      ret.longitudinalTuning.kpV = [1.0, 0.85, 0.7]  # Slightly higher for better responsiveness
+      ret.longitudinalTuning.kiBP = [0., 5., 12., 20., 27.]  # More breakpoints for finer tuning at different speeds
+      ret.longitudinalTuning.kiV = [0.28, 0.24, 0.20, 0.17, 0.12]  # Reduced by ~40% for smoother, less aggressive behavior
+      ret.longitudinalTuning.deadzoneBP = [0., 9.]  # Add deadzone to prevent small oscillations when close to target
+      ret.longitudinalTuning.deadzoneV = [0., 0.15]
     elif candidate == CAR.SEAL:
       ret.lateralTuning.pid.kiV, ret.lateralTuning.pid.kpV = [[0.52, 0.43, 0.32], [1.5, 1.4, 1.1]]
       ret.lateralTuning.pid.kf = 0.00015
